@@ -20,7 +20,7 @@
 
 ## Overview
 
-Most image codecs spend the same effort on every region, including smooth sky and blurred background that a neural network can fill in by itself. We ask whether a codec can send only the informative patches and still rebuild a good image at very low bit rates. TextMAE drops the easy patches and codes the rest with a learned codec. It adds a one-sentence caption, so that a diffusion model can restore detail.
+Most image codecs spend the same effort on every region, including smooth sky and blurred background that a neural network can fill in by itself. We ask whether a codec can send only the informative patches and rebuild a good image at very low bit rates. TextMAE drops the easy patches and codes the rest with a learned codec. It adds a one-sentence caption, so that a diffusion model can restore detail.
 
 ## Contributions
 
@@ -34,9 +34,11 @@ Terms used below. **MAE** (Masked Autoencoder) is a Vision Transformer trained t
 
 Figure 1 shows the three stages. Light blue boxes are the MAE backbone and dark blue boxes the LIC part, both trained here. Orange boxes are handcrafted or entropy coding, and white boxes are frozen pretrained models.
 
-**First, patch selection.** Every 16x16 patch receives a score: the product of a *structure* score (quad-tree segmentation) and a *texture* score (absolute Laplacian), normalised to [0, 1]. Smooth patches score low because the decoder can infer them from their neighbours. The default *percentile sampling* keeps 144 of 196 patches: it always keeps the top score bucket and shares the rest of the budget across the other buckets by the softmax of their mean score. A *multinomial* variant samples patches in proportion to their score.
+**First, patch selection.** Every 16x16 patch receives a score. It is the product of a *structure* score (quad-tree segmentation) and a *texture* score (absolute Laplacian), normalised to [0, 1]. Smooth patches score low because the decoder can infer them from their neighbours. The default *percentile sampling* keeps 144 of 196 patches. It always keeps the top score bucket. It shares the rest of the budget across the other buckets by the softmax of their mean score. A *multinomial* variant samples patches in proportion to their score.
 
-**Second, the learned codec.** It has two parts. The MAE backbone (ViT-B) encodes only the kept patches and, at the end, predicts all patches from them. The LIC part compresses the features: $g_a$ maps the 12 x 12 token grid to the latent $y$, a hyperprior and a channel-wise context model predict a Gaussian for each of 12 slices of $y$, and these predictions drive an rANS arithmetic coder. Because the decoder must know where the kept patches belong, their positions are sent as Huffman-coded side information. The decoder inserts a learned mask token at each of the 52 dropped positions and predicts all 196 patches. The codec is trained end to end with a rate-distortion loss, where $\mathcal{L}_{\text{VGG}}$ compares VGG-16 features and $\lambda$ balances size against quality:
+**Second, the learned codec.** It has two parts. The MAE backbone (ViT-B) encodes only the kept patches and, at the end, predicts all patches from them. The LIC part compresses the features. The transform $g_a$ maps the 12 x 12 token grid to the latent $y$. A hyperprior and a channel-wise context model predict a Gaussian for each of 12 slices of $y$. These predictions drive an rANS arithmetic coder.
+
+The decoder must know where the kept patches belong, so their positions are sent as Huffman-coded side information. The decoder inserts a learned mask token at each of the 52 dropped positions and predicts all 196 patches. The codec is trained end to end with a rate-distortion loss. In this loss, $\mathcal{L}_{\text{VGG}}$ compares VGG-16 features and $\lambda$ balances size against quality:
 
 $$
 \mathcal{L} = \underbrace{\mathbb{E}\left[-\log_2 p(\hat y \mid \hat z) - \log_2 p(\hat z)\right] / N_{\text{pixels}}}_{\text{rate (bpp)}} + \lambda \left(0.25\,(1-\mathrm{SSIM}) + 10\,\lVert x-\hat x\rVert_1 + 0.1\,\mathcal{L}_{\text{VGG}}\right)
@@ -72,9 +74,7 @@ We tested the model on two Kodak images (kodim20 and kodim23) and show what it d
 
 ## Next steps
 
-1. Evaluate on all of Kodak, with and without patch dropping, and report the full rate including patch positions and caption.
-2. Make the patch positions cheaper to send.
-3. Judge the refiner with perceptual metrics such as LPIPS and FID.
+1. Judge the refiner with perceptual metrics such as LPIPS and FID.
 
 ## Related work
 
