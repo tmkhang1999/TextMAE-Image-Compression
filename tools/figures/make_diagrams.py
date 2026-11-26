@@ -1,5 +1,5 @@
 """SVG diagrams in the HyRES style: the overview of the method and the detail of the MAE codec / LIC entropy model."""
-from tools.figures.common import TILE_LABEL, jpeg_data_uri
+from tools.figures.common import TILE_LABEL, cover_label, jpeg_data_uri
 
 # ---------------------------------------------------------------- SVG drawing helpers
 # Same visual language as the HyRES figures: Helvetica, rounded boxes, two accent colors
@@ -162,8 +162,7 @@ def make_overview_svg(ex, out_path):
 
     # Decoded image
     f.title(744, top - 12, f'Decoded {math("x", hat="^")}')
-    f.image(692, top, size, "decoded", ex["decoded"])
-    f.tag(692, top, size, "")
+    f.image(692, top, size, "decoded", cover_label(ex["decoded"]))
     f.text(744, top + size + 20, "before refinement")
     f.line(f"M798 {cy} H828")
 
@@ -171,8 +170,7 @@ def make_overview_svg(ex, out_path):
     f.box(830, cy - 40, 100, 80, "pretrained", "SDXL", ["refiner,", "caption-guided"])
     f.line(f"M932 {cy} H960")
     f.title(1012, top - 12, f'Final image {math("x", hat="~")}')
-    f.image(960, top, size, "refined", ex["refined"])
-    f.tag(960, top, size, "")
+    f.image(960, top, size, "refined", cover_label(ex["refined"]))
     f.text(1012, top + size + 20, "after refinement")
 
     # Text branch: input -> BLIP -> caption -> refiner

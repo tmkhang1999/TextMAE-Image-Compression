@@ -81,6 +81,15 @@ TILE_LABEL = (104 / 143, 0.0, 1.0, 33 / 143)  # label box as fractions of the ti
 
 
 
+def cover_label(rgb):
+    """Paint over the burned-in label corner of a result tile with a mirrored patch of its blurred background."""
+    h, w = rgb.shape[:2]
+    x0, y1 = int(TILE_LABEL[0] * w) - 2, int(TILE_LABEL[3] * h) + 2
+    out = rgb.copy()
+    out[:y1, x0:] = rgb[:y1, x0 - (w - x0):x0][:, ::-1]
+    return out
+
+
 def decoded_rgb():
     return np.array(Image.open(ROOT / "assets" / "2.png").convert("RGB").crop(DECODED_TILE))
 

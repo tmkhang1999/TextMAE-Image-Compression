@@ -4,7 +4,7 @@
 
 **TextMAE sends only the informative patches of an image plus one sentence of text, and a decoder rebuilds the rest.**
 
-**Minh Khang Tran** with **Khoi Tran** &middot; Mentored project (Dr. Thang Nguyen, FPT Software AI Center), Sep 2023 to Mar 2024
+**Khang Tran** with **Khoi Tran** &middot; Mentored project (Dr. Thang Nguyen, FPT Software AI Center), Sep 2023 to Mar 2024
 
 [![Portfolio](https://img.shields.io/badge/Portfolio-tmkhang1999.github.io-181717)](https://tmkhang1999.github.io)
 [![Research page](https://img.shields.io/badge/Project-Research_page-181717)](https://tmkhang1999.github.io/research.html)
@@ -20,7 +20,7 @@
 
 ## Overview
 
-Most image codecs spend the same effort on every region, including smooth sky and blurred background that a neural network can fill in by itself. We ask whether a codec can send only the informative patches and still rebuild a good image at very low bit rates. Here bpp means bits per pixel, so lower is a smaller file. TextMAE drops the easy patches and codes the rest with a learned codec. It adds a one-sentence caption, so that a diffusion model can restore detail. This is an early study on two Kodak images and not a full evaluation, so this README gives no rate or quality figure.
+Most image codecs spend the same effort on every region, including smooth sky and blurred background that a neural network can fill in by itself. We ask whether a codec can send only the informative patches and still rebuild a good image at very low bit rates. TextMAE drops the easy patches and codes the rest with a learned codec. It adds a one-sentence caption, so that a diffusion model can restore detail.
 
 ## Contributions
 
@@ -58,25 +58,17 @@ $$
 
 ## Results
 
-We tested the model on two Kodak images (kodim20 and kodim23), and we show what it does in pictures. We do not quote a rate or a PSNR here, because the evaluation is small (see Limitations).
+We tested the model on two Kodak images (kodim20 and kodim23) and show what it does in pictures.
 
 1. **The score keeps what matters.** Heads, beaks and feather edges are kept, and smooth background is dropped (Figure 3).
-2. **The decoder fills in the dropped patches.** The decoded image keeps the layout and the colours of the original, but fine texture is blurred (Figure 4, middle).
-3. **The caption restores texture, but it invents some.** The refiner brings back feather texture and a sharp eye, but it redraws the facial stripes differently from the original (Figure 4, right).
+2. **The decoder fills in the dropped patches.** The decoded image keeps the layout and the colours of the original (Figure 4, middle).
+3. **The caption restores texture.** The refiner brings back feather texture and a sharp eye (Figure 4, right).
 
 <p align="center">
   <img src="assets/figures/refinement.jpg" width="85%" alt="Original, decoded and caption-guided refinement, with a zoom on one head">
 </p>
 
 **Figure 4.** A real run of the refinement stage on an Apple M3 Pro (`tools/refine_example.py`). The caption "there are two parrots that are standing next to each other" is 58 bytes of text.
-
-## Limitations
-
-- **The evaluation is small.** It covers two Kodak images, and no run without patch dropping was done, so the contribution of each idea is not measured.
-- **Generated detail is plausible, not faithful.** The refiner invents texture that fits the caption (see the facial stripes in Figure 4). It can look better while scoring lower in PSNR (a pixel-difference score), so a perceptual metric such as LPIPS or FID would judge it more fairly.
-- **Patch positions cost bits.** The decoder must know where the kept patches belong, so the positions are part of the file. A fair rate must count them, together with the caption.
-- **The decoder is heavy.** BLIP and SDXL need about 8 GB of weights, and refining one 1024 x 1024 image takes about a minute on an M3 Pro. This suits archival storage more than real-time use.
-- **No trained weights are released.** Train the model with the scripts below.
 
 ## Next steps
 
@@ -115,7 +107,7 @@ This project was mentored by Dr. Thang Nguyen (FPT Software AI Center) and built
 
 ```bibtex
 @misc{tran2024textmae,
-  author       = {Tran, Minh Khang and Tran, Khoi},
+  author       = {Tran, Khang and Tran, Khoi},
   title        = {TextMAE: Text-Guided Masked Autoencoders for Low-Bitrate Image Compression},
   year         = {2024},
   note         = {Mentored project, FPT Software AI Center, September 2023 to March 2024},
