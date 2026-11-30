@@ -48,7 +48,7 @@ $$
   <img src="assets/figures/codec.svg" width="100%" alt="MAE codec and entropy model">
 </p>
 
-**Figure 2.** Detail of the learned codec. (a) The MAE (ViT) encoder and the LIC transform <i>g<sub>a</sub></i> map the kept patches to the latent <i>y</i>, which is quantized (Q) and arithmetic-coded (AE / AD); <i>g<sub>s</sub></i> and the MAE decoder reconstruct the image, inserting mask tokens at the dropped positions. (b) The LIC entropy model predicts a Gaussian (&mu;, &sigma;) for every latent.
+**Figure 2.** Detail of the learned codec. (a) The MAE (ViT) encoder and the LIC transform <i>g<sub>a</sub></i> map the kept patches to the latent <i>y</i>. The latent is quantized (Q) and arithmetic-coded (AE / AD). Then <i>g<sub>s</sub></i> and the MAE decoder rebuild the image and insert mask tokens at the dropped positions. (b) The LIC entropy model predicts a Gaussian (&mu;, &sigma;) for every latent.
 
 **Third, text guidance.** BLIP describes the original image in one sentence, and the caption is sent with the bitstream as plain text. At the decoder, the Stable Diffusion XL refiner runs image-to-image on $\hat x$ with the caption as its prompt, so the detail it adds matches what the image shows. The full rate is the bits of $y$, $z$, the patch positions and the caption, divided by the number of pixels.
 
