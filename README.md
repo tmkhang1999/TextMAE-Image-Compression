@@ -12,7 +12,7 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.1-EE4C2C)
 ![License](https://img.shields.io/badge/License-Unlicense-lightgrey)
 
-<img src="assets/figures/overview.svg" width="100%" alt="TextMAE overview: select patches, code them, decode, refine with a caption">
+<img src="assets/figures/readme/overview-anim.svg" width="100%" alt="Animated TextMAE overview: select patches, code them with the MAE and LIC codec, decode, then refine with SDXL guided by a BLIP caption sent as text">
 
 </div>
 
@@ -45,7 +45,7 @@ $$
 $$
 
 <p align="center">
-  <img src="assets/figures/codec.svg" width="100%" alt="MAE codec and entropy model">
+  <img src="assets/figures/readme/codec-dark.svg" width="100%" alt="MAE codec and entropy model">
 </p>
 
 **Figure 2.** Detail of the learned codec. (a) The MAE (ViT) encoder and the LIC transform <i>g<sub>a</sub></i> map the kept patches to the latent <i>y</i>. The latent is quantized (Q) and arithmetic-coded (AE / AD). Then <i>g<sub>s</sub></i> and the MAE decoder rebuild the image and insert mask tokens at the dropped positions. (b) The LIC entropy model predicts a Gaussian (&mu;, &sigma;) for every latent.
@@ -92,7 +92,7 @@ bash scripts/evaluate.sh weights/best_model.pth datasets/kodak results  # real b
 bash scripts/refine.sh datasets/kodak results results_refined          # BLIP caption + SDXL (CUDA, MPS or CPU)
 ```
 
-Every script prints its options when run without arguments, and `python -m src.training --help` lists all training options (`--model`, `--num_keep_patches`, `--patch_selection`, `--pretrained`, `--lambda`). Training expects `datasets/<name>/{train,val}/*.png` and testing `datasets/<name>/*.png`; the scores go to `datasets/<name>_scores/`, and the Kodak images are included. `python -m tools.figures.make_figures` rebuilds the figures of this README.
+Every script prints its options when run without arguments, and `python -m src.training --help` lists all training options (`--model`, `--num_keep_patches`, `--patch_selection`, `--pretrained`, `--lambda`). Training expects `datasets/<name>/{train,val}/*.png` and testing `datasets/<name>/*.png`; the scores go to `datasets/<name>_scores/`, and the Kodak images are included. `python -m tools.figures.make_figures` rebuilds the figures of this README, and `python tools/figures/make_readme_figs.py` then makes their dark, animated versions.
 
 ```
 models/    TextMAE (MAE + LIC), patch selection, text guidance (BLIP, SDXL)
