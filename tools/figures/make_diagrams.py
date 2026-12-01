@@ -1,9 +1,9 @@
 """SVG diagrams in the HyRES style: the overview of the method and the detail of the MAE codec / LIC entropy model."""
-from tools.figures.common import TILE_LABEL, jpeg_data_uri
+from tools.figures.common import TILE_LABEL, cover_label, jpeg_data_uri
 
 # ---------------------------------------------------------------- SVG drawing helpers
 # Same visual language as the HyRES figures: Helvetica, rounded boxes, two accent colors
-# (blue = learned, orange = handcrafted / entropy coding), real images with bit rates on
+# (blue = learned, orange = handcrafted / entropy coding), real images with stage names on
 # the arrows. Pretrained models used as-is are drawn in white.
 
 INK = "#172033"
@@ -128,11 +128,11 @@ def _short(text, limit):
 
 
 def make_overview_svg(ex, out_path):
-    """Whole method in one row: select, code, decode, refine; bit rates on the arrows."""
+    """Whole method in one row: select, code, decode, refine; stage names on the arrows."""
     f = Fig(1080, 440, "TextMAE overview",
             "The input image is reduced to its 144 most informative patches, which a learned MAE codec "
-            "compresses to 0.12 bits per pixel: an MAE (ViT) backbone fills in the dropped patches and a learned "
-            "image compression (LIC) part produces the bitstream. A BLIP caption of the input costs 0.009 bits per pixel "
+            "compresses to a bitstream: an MAE (ViT) backbone fills in the dropped patches and a learned "
+            "image compression (LIC) part produces the bitstream. A BLIP caption of the input is sent as plain text "
             "and guides an SDXL refiner that turns the decoded image into the final image.", top=72)
     cy, size = 170, 104  # main row: centre line and image size
     top = cy - size // 2
@@ -158,22 +158,20 @@ def make_overview_svg(ex, out_path):
     f.line(f"M564 {cy + 6} V{cy + 18}", arrow=False)
     f.box(504, cy + 18, 120, 42, "lic", "LIC", ["makes the bitstream"])
     f.line(f"M636 {cy} H690")
-    f.text(663, cy - 11, "0.12 bpp", size=11, weight="bold", fill=BLUE_EDGE)
+    f.text(663, cy - 11, "bitstream", size=11, weight="bold", fill=BLUE_EDGE)
 
     # Decoded image
     f.title(744, top - 12, f'Decoded {math("x", hat="^")}')
-    f.image(692, top, size, "decoded", ex["decoded"])
-    f.tag(692, top, size, "0.12")
-    f.text(744, top + size + 20, "0.12 bpp, 27.5 dB")
+    f.image(692, top, size, "decoded", cover_label(ex["decoded"]))
+    f.text(744, top + size + 20, "before refinement")
     f.line(f"M798 {cy} H828")
 
     # Refiner (pretrained) -> final image
     f.box(830, cy - 40, 100, 80, "pretrained", "SDXL", ["refiner,", "caption-guided"])
     f.line(f"M932 {cy} H960")
     f.title(1012, top - 12, f'Final image {math("x", hat="~")}')
-    f.image(960, top, size, "refined", ex["refined"])
-    f.tag(960, top, size, ex["refined_bpp"])
-    f.text(1012, top + size + 20, f'{ex["refined_bpp"]} bpp in total')
+    f.image(960, top, size, "refined", cover_label(ex["refined"]))
+    f.text(1012, top + size + 20, "after refinement")
 
     # Text branch: input -> BLIP -> caption -> refiner
     by = 340
@@ -185,7 +183,7 @@ def make_overview_svg(ex, out_path):
     f.text(535, by - 2, f'"{caption}"', size=12, fill=INK)
     f.text(535, by + 14, f'caption {math("c")}, {ex["caption_bytes"]} bytes of text', size=11)
     f.line(f"M720 {by} H880 V{cy + 42}")
-    f.text(800, by - 10, f'+{ex["caption_bpp"]:.3f} bpp', size=11, weight="bold", fill=INK)
+    f.text(800, by - 10, "sent as text", size=11, weight="bold", fill=INK)
 
     # Legend
     f.swatch(16, 410, "handcrafted", "handcrafted")

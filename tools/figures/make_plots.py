@@ -86,7 +86,7 @@ def make_rd_figure(out_path):
 
 
 def make_refinement_figure(refined, meta, out_path):
-    """Original vs decoded (0.12 bpp) vs caption-guided refinement, with a zoom on one head."""
+    """Original vs decoded vs caption-guided refinement, with a zoom on one head."""
     side = 512
     original = np.array(Image.open(ROOT / "datasets" / "kodak" / "kodim23.png").convert("RGB")
                         .resize((side, side), Image.BICUBIC))
@@ -100,8 +100,8 @@ def make_refinement_figure(refined, meta, out_path):
 
     columns = [
         (original, "Original"),
-        (decoded, "Decoded $\\hat{x}$ (0.12 bpp)"),
-        (refined, f"Refined $\\tilde{{x}}$ (+ caption, {meta['caption_bpp_at_224']:.3f} bpp)"),
+        (decoded, "Decoded $\\hat{x}$"),
+        (refined, "Refined $\\tilde{x}$ (with caption)"),
     ]
     fig, axes = plt.subplots(2, 3, figsize=(12, 7.4), dpi=130,
                              gridspec_kw={"height_ratios": [(side - top) / side, 1]})
