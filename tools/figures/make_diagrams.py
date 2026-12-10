@@ -155,11 +155,11 @@ def make_overview_svg(ex, out_path):
     # Learned codec: an MAE (ViT) backbone and the LIC part that produces the bits
     f.rect(494, cy - 68, 140, 136, "learned", rx=12, dashed=True)
     f.title(564, cy - 49, "Learned codec", size=12.5)
-    f.box(504, cy - 38, 120, 42, "learned", "MAE (ViT)", ["fills dropped patches"])
+    f.box(504, cy - 38, 120, 42, "learned", "MAE (ViT)", ["rebuilds patches"])
     f.line(f"M564 {cy + 6} V{cy + 18}", arrow=False)
-    f.box(504, cy + 18, 120, 42, "lic", "LIC", ["makes the bitstream"])
+    f.box(504, cy + 18, 120, 42, "lic", "LIC", ["codes features"])
     f.line(f"M636 {cy} H690")
-    f.text(663, cy - 11, "bitstream", size=11, weight="bold", fill=BLUE_EDGE)
+    f.text(663, cy - 11, "bits", size=11, weight="bold", fill=BLUE_EDGE)
     f.text(564, cy + 88, "8-bit patch positions sent", size=11)
 
     # Decoded image
@@ -169,7 +169,7 @@ def make_overview_svg(ex, out_path):
     f.line(f"M798 {cy} H828")
 
     # Refiner (pretrained) -> final image
-    f.box(830, cy - 40, 100, 80, "pretrained", "SDXL", ["refiner,", "caption-guided"])
+    f.box(830, cy - 40, 100, 80, "pretrained", "SDXL", ["refiner,", "uses caption"])
     f.line(f"M932 {cy} H960")
     f.title(1012, top - 12, f'Final image {math("x", hat="~")}')
     f.image(960, top, size, "refined", cover_label(ex["refined"]))
@@ -180,12 +180,12 @@ def make_overview_svg(ex, out_path):
     f.line(f"M126 {cy + 22} C150 {cy + 22} 150 {by} 164 {by}")
     f.box(168, by - 40, 136, 80, "pretrained", "BLIP captioner", ["pretrained", "describes the input"])
     f.line(f"M306 {by} H350")
-    f.rect(352, by - 24, 366, 48, "pretrained", rx=12, dashed=True)
+    f.rect(352, by - 24, 422, 48, "pretrained", rx=12, dashed=True)
     caption = _short(ex["caption"], 60)
-    f.text(535, by - 2, f'"{caption}"', size=12, fill=INK)
-    f.text(535, by + 14, f'caption {math("c")}, {ex["caption_bytes"]} bytes of text', size=11)
-    f.line(f"M720 {by} H880 V{cy + 42}")
-    f.text(800, by - 10, "sent as text", size=11, weight="bold", fill=INK)
+    f.text(563, by - 2, f'"{caption}"', size=12, fill=INK)
+    f.text(563, by + 14, f'caption {math("c")}, {ex["caption_bytes"]} bytes of text', size=11)
+    f.line(f"M776 {by} H880 V{cy + 42}")
+    f.text(826, by - 10, "sent as text", size=11, weight="bold", fill=INK)
 
     # Legend
     f.swatch(16, 410, "handcrafted", "handcrafted")

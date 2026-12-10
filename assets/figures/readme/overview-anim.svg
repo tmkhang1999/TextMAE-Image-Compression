@@ -50,13 +50,13 @@
   <text x="564" y="121" font-family="Helvetica, Arial, sans-serif" font-size="15.0" font-weight="bold" fill="#f7f3ed" text-anchor="middle">Learned codec</text>
   <rect x="504" y="132" width="120" height="42" rx="12" fill="#4a3328" stroke="#f8b79b" stroke-width="1.7"/>
   <text x="564.0" y="148.25" font-family="Helvetica, Arial, sans-serif" font-size="16.8" font-weight="bold" fill="#f7f3ed" text-anchor="middle">MAE (ViT)</text>
-  <text x="564.0" y="166.25" font-family="Helvetica, Arial, sans-serif" font-size="13.8" font-weight="normal" fill="#f7f3ed" text-anchor="middle">fills dropped patches</text>
+  <text x="564.0" y="166.25" font-family="Helvetica, Arial, sans-serif" font-size="13.8" font-weight="normal" fill="#f7f3ed" text-anchor="middle">rebuilds patches</text>
   <path d="M564 176 V188" fill="none" stroke="#bdb5ac" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="504" y="188" width="120" height="42" rx="12" fill="#4a3328" stroke="#f8b79b" stroke-width="1.7"/>
   <text x="564.0" y="204.25" font-family="Helvetica, Arial, sans-serif" font-size="16.8" font-weight="bold" fill="#f7f3ed" text-anchor="middle">LIC</text>
-  <text x="564.0" y="222.25" font-family="Helvetica, Arial, sans-serif" font-size="13.8" font-weight="normal" fill="#f7f3ed" text-anchor="middle">makes the bitstream</text>
+  <text x="564.0" y="222.25" font-family="Helvetica, Arial, sans-serif" font-size="13.8" font-weight="normal" fill="#f7f3ed" text-anchor="middle">codes features</text>
   <path d="M636 170 H690" fill="none" stroke="#bdb5ac" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
-  <text x="663" y="159" font-family="Helvetica, Arial, sans-serif" font-size="13.2" font-weight="bold" fill="#f8b79b" text-anchor="middle">bitstream</text>
+  <text x="663" y="159" font-family="Helvetica, Arial, sans-serif" font-size="13.2" font-weight="bold" fill="#f8b79b" text-anchor="middle">bits</text>
   <text x="564" y="258" font-family="Helvetica, Arial, sans-serif" font-size="13.2" font-weight="normal" fill="#bdb5ac" text-anchor="middle">8-bit patch positions sent</text>
   <text x="744" y="106" font-family="Helvetica, Arial, sans-serif" font-size="16.8" font-weight="bold" fill="#f7f3ed" text-anchor="middle">Decoded <tspan font-family="'Times New Roman', Times, serif" font-style="italic">x&#770;</tspan></text>
   <use href="#img-decoded" xlink:href="#img-decoded" transform="translate(692,118) scale(104)"/>
@@ -66,7 +66,7 @@
   <rect class="k8" x="830" y="130" width="100" height="80" rx="12" fill="#2f2d2a" stroke="#bdb5ac" stroke-width="1.7"/>
   <text x="880.0" y="156.5" font-family="Helvetica, Arial, sans-serif" font-size="16.8" font-weight="bold" fill="#f7f3ed" text-anchor="middle">SDXL</text>
   <text x="880.0" y="174.5" font-family="Helvetica, Arial, sans-serif" font-size="13.8" font-weight="normal" fill="#f7f3ed" text-anchor="middle">refiner,</text>
-  <text x="880.0" y="192.0" font-family="Helvetica, Arial, sans-serif" font-size="13.8" font-weight="normal" fill="#f7f3ed" text-anchor="middle">caption-guided</text>
+  <text x="880.0" y="192.0" font-family="Helvetica, Arial, sans-serif" font-size="13.8" font-weight="normal" fill="#f7f3ed" text-anchor="middle">uses caption</text>
   <path d="M932 170 H960" fill="none" stroke="#bdb5ac" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
   <text x="1012" y="106" font-family="Helvetica, Arial, sans-serif" font-size="16.8" font-weight="bold" fill="#f7f3ed" text-anchor="middle">Final image <tspan font-family="'Times New Roman', Times, serif" font-style="italic">x&#771;</tspan></text>
   <use href="#img-refined" xlink:href="#img-refined" transform="translate(960,118) scale(104)"/>
@@ -78,11 +78,11 @@
   <text x="236.0" y="344.5" font-family="Helvetica, Arial, sans-serif" font-size="13.8" font-weight="normal" fill="#f7f3ed" text-anchor="middle">pretrained</text>
   <text x="236.0" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="13.8" font-weight="normal" fill="#f7f3ed" text-anchor="middle">describes the input</text>
   <path d="M306 340 H350" fill="none" stroke="#bdb5ac" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
-  <rect x="352" y="316" width="366" height="48" rx="12" fill="#2f2d2a" stroke="#bdb5ac" stroke-width="1.7" stroke-dasharray="5 4"/>
-  <text x="535" y="338" font-family="Helvetica, Arial, sans-serif" font-size="14.4" font-weight="normal" fill="#f7f3ed" text-anchor="middle">"there are two parrots that are standing next to each other"</text>
-  <text x="535" y="354" font-family="Helvetica, Arial, sans-serif" font-size="13.2" font-weight="normal" fill="#bdb5ac" text-anchor="middle">caption <tspan font-family="'Times New Roman', Times, serif" font-style="italic">c</tspan>, 58 bytes of text</text>
-  <path d="M720 340 H880 V212" fill="none" stroke="#bdb5ac" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
-  <text x="800" y="330" font-family="Helvetica, Arial, sans-serif" font-size="13.2" font-weight="bold" fill="#f7f3ed" text-anchor="middle">sent as text</text>
+  <rect x="352" y="316" width="422" height="48" rx="12" fill="#2f2d2a" stroke="#bdb5ac" stroke-width="1.7" stroke-dasharray="5 4"/>
+  <text x="563" y="338" font-family="Helvetica, Arial, sans-serif" font-size="14.4" font-weight="normal" fill="#f7f3ed" text-anchor="middle">"there are two parrots that are standing next to each other"</text>
+  <text x="563" y="354" font-family="Helvetica, Arial, sans-serif" font-size="13.2" font-weight="normal" fill="#bdb5ac" text-anchor="middle">caption <tspan font-family="'Times New Roman', Times, serif" font-style="italic">c</tspan>, 58 bytes of text</text>
+  <path d="M776 340 H880 V212" fill="none" stroke="#bdb5ac" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="826" y="330" font-family="Helvetica, Arial, sans-serif" font-size="13.2" font-weight="bold" fill="#f7f3ed" text-anchor="middle">sent as text</text>
   <rect x="16" y="410" width="26" height="16" rx="5" fill="#4a3328" stroke="#f7f3ed" stroke-width="1.7"/>
   <text x="50" y="422" font-family="Helvetica, Arial, sans-serif" font-size="13.8" font-weight="normal" fill="#bdb5ac" text-anchor="start">handcrafted</text>
   <rect x="140" y="410" width="26" height="16" rx="5" fill="#4a3328" stroke="#f8b79b" stroke-width="1.7"/>
