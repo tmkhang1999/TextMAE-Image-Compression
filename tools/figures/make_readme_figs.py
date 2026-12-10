@@ -14,10 +14,10 @@ import re
 import sys
 
 FONT = 'Outfit, &quot;Segoe UI&quot;, system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif'
-CYAN = '#38bdf8'
+CYAN = '#f8b79b'
 IDLE_STROKE = 'rgba(255,255,255,0.25)'
-NODE_FILL = '#131c36'
-NODE_FILL_ON = '#0c2a42'
+NODE_FILL = '#2f2d2a'
+NODE_FILL_ON = '#4a3328'
 
 
 def f(v):
@@ -121,12 +121,10 @@ NODE_ON = {'fill': NODE_FILL_ON, 'stroke': CYAN}
 
 
 def card(w, h):
-    return ('<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">'
-            '<stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient>'
-            '<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" '
+    return ('<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" '
             'markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" '
             'stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/></marker></defs>'
-            '<rect x="0.5" y="0.5" width="%s" height="%s" rx="16" fill="url(#bg)" '
+            '<rect x="0.5" y="0.5" width="%s" height="%s" rx="16" fill="#242321" '
             'stroke="rgba(255,255,255,0.08)" stroke-width="1"/>' % (f(w - 1), f(h - 1)))
 
 
@@ -158,6 +156,14 @@ def write(path, content):
 # light palette of make_diagrams.py -> dark palette of the portfolio
 PALETTE = {
     '#ffffff': NODE_FILL,        # cards, quantizer boxes, the "+" node
+    '#292724': '#f7f3ed',
+    '#625c56': '#bdb5ac',
+    '#e6e3de': IDLE_STROKE,
+    '#a34730': CYAN,
+    '#f6ddd3': NODE_FILL_ON,
+    '#f7e4a1': NODE_FILL_ON,
+    '#f8b79b': NODE_FILL_ON,
+    '#a7dfc1': '#26392f',
     '#172033': '#f1f5f9',        # titles
     '#475467': '#94a3b8',        # arrows and secondary text
     '#d9e0e8': IDLE_STROKE,      # thumbnail frames
@@ -267,30 +273,18 @@ def textmae(repo):
     write(os.path.join(out, 'codec-dark.svg'), ascii_check(codec, 'textmae codec'))
 
     ov = restyle(open(os.path.join(fig, 'overview.svg')).read())
-    ov = ov.replace('<text x="663" y="159"', '<text x="663" y="156"')
     plan = [
         ('image', r'<use href="#img-input"[^>]*>', 0.3),
-        ('edge', 'M126 170 H164', 0.5, 0.9),
-        ('node', r'<rect x="168" y="130"[^>]*>', 0.9),
-        ('edge', 'M306 170 H340', 1.1, 1.5),
-        ('image', r'<use href="#img-kept"[^>]*>', 1.5),
-        ('edge', 'M446 170 H492', 1.7, 2.1),
-        ('node', r'<rect x="504" y="132"[^>]*>', 2.1),
-        ('edge', 'M564 176 V188', 2.3, 2.5),
-        ('node', r'<rect x="504" y="188"[^>]*>', 2.5),
-        ('edge', 'M636 170 H690', 2.7, 3.1),
-        ('image', r'<use href="#img-decoded"[^>]*>', 3.1),
-        ('edge', 'M126 192 C150', 3.3, 3.8),
-        ('node', r'<rect x="168" y="300"[^>]*>', 3.8),
-        ('edge', 'M306 340 H350', 4.0, 4.4),
-        ('node', r'<rect x="352" y="316"[^>]*>', 4.4),
-        ('edge', 'M720 340 H880 V212', 4.6, 5.3),
-        ('edge', 'M798 170 H828', 4.9, 5.3),
-        ('node', r'<rect x="830" y="130"[^>]*>', 5.3),
-        ('edge', 'M932 170 H960', 5.5, 5.9),
-        ('image', r'<use href="#img-refined"[^>]*>', 5.9),
+        ('edge', 'M120 116 H150', 0.5, 1.0),
+        ('node', r'<rect x="154" y="72"[^>]*>', 1.0),
+        ('edge', 'M310 116 H342', 1.2, 1.7),
+        ('node', r'<rect x="346" y="72"[^>]*>', 1.7),
+        ('edge', 'M502 116 H534', 1.9, 2.4),
+        ('node', r'<rect x="538" y="72"[^>]*>', 2.4),
+        ('edge', 'M694 116 H736', 2.6, 3.1),
+        ('image', r'<use href="#img-refined"[^>]*>', 3.1),
     ]
-    ov = add_motion(ov, plan, 8.5)
+    ov = add_motion(ov, plan, 5.5)
     write(os.path.join(out, 'overview-anim.svg'), ascii_check(ov, 'textmae overview'))
 
 

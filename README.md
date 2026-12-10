@@ -27,7 +27,7 @@
 The original checkpoints are unavailable and the code changed after those experiments. The chart below is a record of that small study, not a verified comparison of complete file sizes. See [Limitations](#limitations) before interpreting the rate-distortion curve.
 
 <p align="center">
-  <img src="assets/figures/overview.svg" width="100%" alt="TextMAE overview: select patches, code them, decode, refine with a caption">
+  <img src="assets/figures/readme/overview-anim.svg" width="100%" alt="TextMAE overview: select patches, code them, decode, refine with a caption">
 </p>
 
 **Figure 2.** TextMAE in three stages: select patches, code them with the learned codec, and refine the decoded image with a caption.
@@ -47,7 +47,7 @@ Four terms are used throughout. **bpp** (bits per pixel) is the file size divide
 2. A learned codec that pairs a Masked Autoencoder (ViT-B) with a hyperprior and channel-wise entropy model, so only the kept patches are coded.
 3. Caption-guided refinement: a one-sentence BLIP caption (about 0.009 bpp) steers an SDXL refiner at the decoder.
 
-Figure 2 shows the three stages. Peach boxes are trained components, butter boxes are handcrafted selection or entropy coding, and white boxes are frozen pretrained models. Historical rates on arrows have the same accounting limit described above.
+Figure 2 shows selection, coding and reconstruction. Figure 4 separates the MAE and LIC components inside the learned codec.
 
 **First, patch selection.** Every 16x16 patch receives a score: the product of a *structure* score (quad-tree segmentation) and a *texture* score (absolute Laplacian), normalised to [0, 1]. Smooth patches score low because the decoder can infer them from their neighbours. The default *percentile sampling* keeps 144 of 196 patches: it always keeps the top score bucket and shares the rest of the budget across the other buckets by the softmax of their mean score. A *multinomial* variant samples patches in proportion to their score.
 
@@ -63,7 +63,7 @@ $$
 $$
 
 <p align="center">
-  <img src="assets/figures/codec.svg" width="100%" alt="MAE codec and entropy model">
+  <img src="assets/figures/readme/codec-dark.svg" width="100%" alt="MAE codec and entropy model">
 </p>
 **Figure 4.** Detail of the learned codec. (a) The MAE (ViT) encoder and the LIC transform <i>g<sub>a</sub></i> map the kept patches to the latent <i>y</i>, which is quantized (Q) and arithmetic-coded (AE / AD); <i>g<sub>s</sub></i> and the MAE decoder reconstruct the image, inserting mask tokens at the dropped positions. (b) The LIC entropy model predicts a Gaussian (&mu;, &sigma;) for every latent.
 
@@ -124,7 +124,7 @@ bash scripts/evaluate.sh weights/best_model.pth datasets/kodak results  # latent
 bash scripts/refine.sh datasets/kodak results results_refined          # BLIP caption + SDXL (CUDA, MPS or CPU)
 ```
 
-Every script prints its options when run without arguments, and `python -m src.training --help` lists all training options (`--model`, `--num_keep_patches`, `--patch_selection`, `--pretrained`, `--lambda`). Training expects `datasets/<name>/{train,val}/*.png` and testing `datasets/<name>/*.png`; the scores go to `datasets/<name>_scores/`, and the Kodak images are included. `python -m tools.figures.make_figures` rebuilds the figures of this README.
+Every script prints its options when run without arguments, and `python -m src.training --help` lists all training options (`--model`, `--num_keep_patches`, `--patch_selection`, `--pretrained`, `--lambda`). Training expects `datasets/<name>/{train,val}/*.png` and testing `datasets/<name>/*.png`; the scores go to `datasets/<name>_scores/`, and the Kodak images are included. `python -m tools.figures.make_figures` rebuilds the light figures; `python tools/figures/make_readme_figs.py` then rebuilds the dark README versions.
 
 ```
 models/    TextMAE (MAE + LIC), patch selection, text guidance (BLIP, SDXL)
