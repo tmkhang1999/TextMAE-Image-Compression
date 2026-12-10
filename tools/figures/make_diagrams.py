@@ -1,9 +1,9 @@
 """Warm editorial SVG diagrams for the method overview and MAE codec."""
-from tools.figures.common import TILE_LABEL, jpeg_data_uri
+from tools.figures.common import TILE_LABEL, cover_label, jpeg_data_uri
 
 # ---------------------------------------------------------------- SVG drawing helpers
 # Peach marks trained modules, butter marks selection/coding, and white marks
-# frozen pretrained models. Historical rates on arrows are not fully verified.
+# frozen pretrained models.
 
 INK = "#292724"
 MUTED = "#625c56"
@@ -34,9 +34,10 @@ def math(sym, sub=None, hat=None):
 class Fig:
     """Collects SVG elements. Every image is embedded once in <defs> and referenced with <use>."""
 
-    def __init__(self, width, height, title, desc, top=0):
+    def __init__(self, width, height, title, desc, top=0, font_scale=1):
         # `top` crops empty space above the content without moving every coordinate
         self.width, self.height, self.top = width, height, top
+        self.font_scale = font_scale
         self.doc_title, self.doc_desc = title, desc
         self.images, self.body = {}, []
 
@@ -45,6 +46,7 @@ class Fig:
         self.body.append("  " + element + "\n")
 
     def text(self, x, y, s, size=11.5, weight="normal", fill=MUTED, anchor="middle", rotate=False):
+        size = round(size * self.font_scale, 1)
         extra = f' transform="rotate(-90 {x} {y})" dominant-baseline="central"' if rotate else ""
         self.add(f'<text x="{x}" y="{y}" font-family="{SANS}" font-size="{size}" font-weight="{weight}" '
                  f'fill="{fill}" text-anchor="{anchor}"{extra}>{s}</text>')
@@ -127,25 +129,69 @@ def _short(text, limit):
 
 
 def make_overview_svg(ex, out_path):
-    """Four readable stages for a first-time README reader."""
-    f = Fig(920, 240, "TextMAE overview",
-            "An input image is reduced to selected patches. An MAE and entropy coder transmit the patches and their indices. A decoder rebuilds the image and an SDXL refiner uses a BLIP caption to add plausible detail.")
-    f.title(70, 53, "Input image", size=15)
-    f.image(24, 70, 92, "input", ex["input"])
-    f.line("M120 116 H150")
-    f.box(154, 72, 152, 88, "handcrafted", "Select patches",
-          ["keep 144 of 196", "from the image"])
-    f.line("M310 116 H342")
-    f.box(346, 72, 152, 88, "learned", "MAE + codec",
-          ["send features and", "8-bit patch indices"])
-    f.line("M502 116 H534")
-    f.box(538, 72, 152, 88, "pretrained", "Rebuild + refine",
-          ["decode patches; use", "a BLIP caption in SDXL"])
-    f.line("M694 116 H736")
-    f.title(826, 53, "Output image", size=15)
-    f.image(780, 70, 92, "refined", ex["refined"])
-    f.text(460, 209, "Historical rate measurements are not fully verified; see Results and Limitations.",
-           size=12, fill=INK)
+    """Whole method in one row: select, code, decode, refine; stage names on the arrows."""
+    f = Fig(1080, 440, "TextMAE overview",
+            "The input image is reduced to 144 selected patches, which a learned MAE codec "
+            "compresses to a bitstream: an MAE (ViT) backbone fills in the dropped patches and a learned "
+            "image compression (LIC) part produces the bitstream with 8-bit patch positions. A BLIP caption "
+            "of the input is sent as plain text and guides an SDXL refiner.", top=72, font_scale=1.2)
+    cy, size = 170, 104  # main row: centre line and image size
+    top = cy - size // 2
+
+    # Input
+    f.title(68, top - 12, f'Input image {math("x")}')
+    f.image(16, top, size, "input", ex["input"])
+    f.text(68, top + size + 20, "Kodak kodim23")
+    f.line(f"M126 {cy} H164")
+
+    # Patch selection (handcrafted) -> kept patches
+    f.box(168, cy - 40, 136, 80, "handcrafted", "Patch selection", ["texture x structure", "keep 144 of 196"])
+    f.line(f"M306 {cy} H340")
+    f.title(392, top - 12, f'Kept patches {math("x", "K")}')
+    f.image(340, top, size, "kept", ex["kept"])
+    f.text(392, top + size + 20, "gray = dropped")
+    f.line(f"M446 {cy} H492")
+
+    # Learned codec: an MAE (ViT) backbone and the LIC part that produces the bits
+    f.rect(494, cy - 68, 140, 136, "learned", rx=12, dashed=True)
+    f.title(564, cy - 49, "Learned codec", size=12.5)
+    f.box(504, cy - 38, 120, 42, "learned", "MAE (ViT)", ["fills dropped patches"])
+    f.line(f"M564 {cy + 6} V{cy + 18}", arrow=False)
+    f.box(504, cy + 18, 120, 42, "lic", "LIC", ["makes the bitstream"])
+    f.line(f"M636 {cy} H690")
+    f.text(663, cy - 11, "bitstream", size=11, weight="bold", fill=BLUE_EDGE)
+    f.text(564, cy + 88, "8-bit patch positions sent", size=11)
+
+    # Decoded image
+    f.title(744, top - 12, f'Decoded {math("x", hat="^")}')
+    f.image(692, top, size, "decoded", cover_label(ex["decoded"]))
+    f.text(744, top + size + 20, "before refinement")
+    f.line(f"M798 {cy} H828")
+
+    # Refiner (pretrained) -> final image
+    f.box(830, cy - 40, 100, 80, "pretrained", "SDXL", ["refiner,", "caption-guided"])
+    f.line(f"M932 {cy} H960")
+    f.title(1012, top - 12, f'Final image {math("x", hat="~")}')
+    f.image(960, top, size, "refined", cover_label(ex["refined"]))
+    f.text(1012, top + size + 20, "after refinement")
+
+    # Text branch: input -> BLIP -> caption -> refiner
+    by = 340
+    f.line(f"M126 {cy + 22} C150 {cy + 22} 150 {by} 164 {by}")
+    f.box(168, by - 40, 136, 80, "pretrained", "BLIP captioner", ["pretrained", "describes the input"])
+    f.line(f"M306 {by} H350")
+    f.rect(352, by - 24, 366, 48, "pretrained", rx=12, dashed=True)
+    caption = _short(ex["caption"], 60)
+    f.text(535, by - 2, f'"{caption}"', size=12, fill=INK)
+    f.text(535, by + 14, f'caption {math("c")}, {ex["caption_bytes"]} bytes of text', size=11)
+    f.line(f"M720 {by} H880 V{cy + 42}")
+    f.text(800, by - 10, "sent as text", size=11, weight="bold", fill=INK)
+
+    # Legend
+    f.swatch(16, 410, "handcrafted", "handcrafted")
+    f.swatch(140, 410, "learned", "MAE, trained here")
+    f.swatch(300, 410, "lic", "LIC, trained here")
+    f.swatch(450, 410, "pretrained", "frozen, used as-is")
     f.write(out_path)
 
 

@@ -28,7 +28,7 @@
   <img src="assets/figures/readme/overview-anim.svg" width="100%" alt="TextMAE overview: select patches, code them, decode, refine with a caption">
 </p>
 
-**Figure 2.** TextMAE in three stages: select patches, code them with the learned codec, and refine the decoded image with a caption.
+**Figure 2.** From the original image to kept patches, decoded image and caption-guided refinement. The small images show each stage; the lower path shows the BLIP caption sent as text.
 
 ## How it works
 

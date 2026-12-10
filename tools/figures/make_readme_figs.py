@@ -273,16 +273,17 @@ def textmae(repo):
     write(os.path.join(out, 'codec-dark.svg'), ascii_check(codec, 'textmae codec'))
 
     ov = restyle(open(os.path.join(fig, 'overview.svg')).read())
+    # Keep every real image visible throughout the loop. Only connectors and modules animate.
     plan = [
-        ('image', r'<use href="#img-input"[^>]*>', 0.3),
-        ('edge', 'M120 116 H150', 0.5, 1.0),
-        ('node', r'<rect x="154" y="72"[^>]*>', 1.0),
-        ('edge', 'M310 116 H342', 1.2, 1.7),
-        ('node', r'<rect x="346" y="72"[^>]*>', 1.7),
-        ('edge', 'M502 116 H534', 1.9, 2.4),
-        ('node', r'<rect x="538" y="72"[^>]*>', 2.4),
-        ('edge', 'M694 116 H736', 2.6, 3.1),
-        ('image', r'<use href="#img-refined"[^>]*>', 3.1),
+        ('edge', 'M126 170 H164', 0.3, 0.7),
+        ('node', r'<rect x="168" y="130"[^>]*>', 0.7),
+        ('edge', 'M306 170 H340', 0.8, 1.2),
+        ('edge', 'M446 170 H492', 1.3, 1.7),
+        ('node', r'<rect x="494" y="102"[^>]*>', 1.7),
+        ('edge', 'M636 170 H690', 1.8, 2.2),
+        ('edge', 'M798 170 H828', 2.3, 2.7),
+        ('node', r'<rect x="830" y="130"[^>]*>', 2.7),
+        ('edge', 'M932 170 H960', 2.8, 3.2),
     ]
     ov = add_motion(ov, plan, 5.5)
     write(os.path.join(out, 'overview-anim.svg'), ascii_check(ov, 'textmae overview'))
