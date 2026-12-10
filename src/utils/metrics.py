@@ -9,9 +9,6 @@ from PIL import Image
 from pytorch_msssim import ms_ssim
 from torchvision import transforms
 
-from models.utils.huffman import huffman_decode, huffman_encode
-
-
 def psnr(a, b, max_val=255):
     return 20 * math.log10(max_val) - 10 * torch.log10((a - b).pow(2).mean())
 
@@ -30,13 +27,21 @@ def save_output(x_hat, orig_size, file_name, output_dir):
 
 @torch.no_grad()
 def encode_decode(model, x, total_score):
-    """Compress and decompress one image; bpp counts the latent, the hyper-latent and the Huffman-coded patch positions."""
+    """Compress and decompress one image, counting latents and patch positions.
+
+    ids_restore is a permutation of 196 patch indices in the current model. Each
+    index is sent as one byte, so decoding needs no uncounted Huffman code table.
+    This rate still excludes container metadata and any caption sent to SDXL.
+    """
     start = time.time()
     out_enc = model.compress(x, total_score)
     enc_time = time.time() - start
 
-    ids_bits, table = huffman_encode(out_enc["ids_restore"])
-    ids_restore = huffman_decode(ids_bits, table, out_enc["ids_restore"].shape, out_enc["ids_restore"].device)
+    ids = out_enc["ids_restore"]
+    if ids.min().item() < 0 or ids.max().item() > 255:
+        raise ValueError("Patch indices must fit in one byte")
+    positions = bytes(ids.reshape(-1).tolist())
+    ids_restore = torch.tensor(list(positions), dtype=ids.dtype, device=ids.device).reshape(ids.shape)
 
     start = time.time()
     x_hat = model.decompress(out_enc["string"], out_enc["shape"], ids_restore)["x_hat"]
@@ -44,7 +49,7 @@ def encode_decode(model, x, total_score):
 
     num_pixels = x.size(0) * x.size(2) * x.size(3)
     latent_bits = sum(len(s[0]) for s in out_enc["string"]) * 8.0
-    return {"x_hat": x_hat, "bpp": (latent_bits + len(ids_bits)) / num_pixels,
+    return {"x_hat": x_hat, "bpp": (latent_bits + len(positions) * 8) / num_pixels,
             "encoding_time": enc_time, "decoding_time": dec_time}
 
 

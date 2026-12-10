@@ -108,7 +108,7 @@ def make_refinement_figure(refined, meta, out_path):
     for col, (img, title) in enumerate(columns):
         upper, bottom = axes[0, col], axes[1, col]
         upper.imshow(img)
-        upper.add_patch(plt.Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False, ec="#2B6CB0", lw=1.8))
+        upper.add_patch(plt.Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False, ec=BLUE, lw=1.8))
         upper.set_title(title, fontsize=12, color=INK)
         bottom.imshow(img[y0:y1, x0:x1], interpolation="lanczos")
         for ax in (upper, bottom):
@@ -117,7 +117,7 @@ def make_refinement_figure(refined, meta, out_path):
             for spine in ax.spines.values():
                 spine.set_edgecolor("#c8c8c8")
         for spine in bottom.spines.values():
-            spine.set_edgecolor("#2B6CB0")
+            spine.set_edgecolor(BLUE)
             spine.set_linewidth(1.8)
     fig.text(0.5, 0.015,
              f'Caption sent with the bitstream (BLIP): "{meta["caption"]}"  |  SDXL refiner, strength '

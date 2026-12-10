@@ -1,21 +1,20 @@
-"""SVG diagrams in the HyRES style: the overview of the method and the detail of the MAE codec / LIC entropy model."""
-from tools.figures.common import TILE_LABEL, cover_label, jpeg_data_uri
+"""Warm editorial SVG diagrams for the method overview and MAE codec."""
+from tools.figures.common import TILE_LABEL, jpeg_data_uri
 
 # ---------------------------------------------------------------- SVG drawing helpers
-# Same visual language as the HyRES figures: Helvetica, rounded boxes, two accent colors
-# (blue = learned, orange = handcrafted / entropy coding), real images with stage names on
-# the arrows. Pretrained models used as-is are drawn in white.
+# Peach marks trained modules, butter marks selection/coding, and white marks
+# frozen pretrained models. Historical rates on arrows are not fully verified.
 
-INK = "#172033"
-MUTED = "#475467"
-EDGE = "#d9e0e8"
-BLUE_FILL, BLUE_EDGE = "#eaf3ff", "#1677ff"
-ORANGE_FILL, ORANGE_EDGE = "#f6e3bd", "#b7791f"
+INK = "#292724"
+MUTED = "#625c56"
+EDGE = "#e6e3de"
+BLUE_FILL, BLUE_EDGE = "#f8b79b", "#a34730"
+ORANGE_FILL, ORANGE_EDGE = "#f7e4a1", "#292724"
 KINDS = {  # box kind -> (fill, stroke)
     "learned": (BLUE_FILL, BLUE_EDGE),
     "handcrafted": (ORANGE_FILL, ORANGE_EDGE),
     "entropy": (ORANGE_FILL, ORANGE_EDGE),
-    "lic": ("#d3e4ff", "#0b4fbf"),
+    "lic": ("#f6ddd3", "#a34730"),
     "pretrained": ("#ffffff", MUTED),
 }
 SANS = "Helvetica, Arial, sans-serif"
@@ -75,7 +74,7 @@ class Fig:
         top = cy - (18 + 17.5 * len(lines)) / 2 + 13
         self.title(x + w / 2, top, title)
         for i, line in enumerate(lines):
-            self.text(x + w / 2, top + 18 + 17.5 * i, line)
+            self.text(x + w / 2, top + 18 + 17.5 * i, line, fill=INK)
 
     def image(self, x, y, size, key, rgb, stroke=EDGE):
         if key not in self.images:
@@ -95,7 +94,7 @@ class Fig:
         """Bitstream icon: a fixed black / white pattern."""
         pattern = "1011001110100101110010110"
         for i in range(cells):
-            fill = "#172033" if pattern[i % len(pattern)] == "1" else "#ffffff"
+            fill = INK if pattern[i % len(pattern)] == "1" else "#ffffff"
             cx, cy = (x, y + i * cell) if vertical else (x + i * cell, y)
             w, h = (thick, cell) if vertical else (cell, thick)
             self.add(f'<rect x="{cx}" y="{cy}" width="{w}" height="{h}" fill="{fill}" stroke="{INK}" stroke-width="0.8"/>')
@@ -128,68 +127,25 @@ def _short(text, limit):
 
 
 def make_overview_svg(ex, out_path):
-    """Whole method in one row: select, code, decode, refine; stage names on the arrows."""
-    f = Fig(1080, 440, "TextMAE overview",
-            "The input image is reduced to its 144 most informative patches, which a learned MAE codec "
-            "compresses to a bitstream: an MAE (ViT) backbone fills in the dropped patches and a learned "
-            "image compression (LIC) part produces the bitstream. A BLIP caption of the input is sent as plain text "
-            "and guides an SDXL refiner that turns the decoded image into the final image.", top=72)
-    cy, size = 170, 104  # main row: centre line and image size
-    top = cy - size // 2
-
-    # Input
-    f.title(68, top - 12, f'Input image {math("x")}')
-    f.image(16, top, size, "input", ex["input"])
-    f.text(68, top + size + 20, "Kodak kodim23")
-    f.line(f"M126 {cy} H164")
-
-    # Patch selection (handcrafted) -> kept patches
-    f.box(168, cy - 40, 136, 80, "handcrafted", "Patch selection", ["texture x structure", "keep 144 of 196"])
-    f.line(f"M306 {cy} H340")
-    f.title(392, top - 12, f'Kept patches {math("x", "K")}')
-    f.image(340, top, size, "kept", ex["kept"])
-    f.text(392, top + size + 20, "gray = dropped")
-    f.line(f"M446 {cy} H492")
-
-    # Learned codec: an MAE (ViT) backbone and the LIC part that produces the bits
-    f.rect(494, cy - 68, 140, 136, "learned", rx=12, dashed=True)
-    f.title(564, cy - 49, "Learned codec", size=12.5)
-    f.box(504, cy - 38, 120, 42, "learned", "MAE (ViT)", ["fills dropped patches"])
-    f.line(f"M564 {cy + 6} V{cy + 18}", arrow=False)
-    f.box(504, cy + 18, 120, 42, "lic", "LIC", ["makes the bitstream"])
-    f.line(f"M636 {cy} H690")
-    f.text(663, cy - 11, "bitstream", size=11, weight="bold", fill=BLUE_EDGE)
-
-    # Decoded image
-    f.title(744, top - 12, f'Decoded {math("x", hat="^")}')
-    f.image(692, top, size, "decoded", cover_label(ex["decoded"]))
-    f.text(744, top + size + 20, "before refinement")
-    f.line(f"M798 {cy} H828")
-
-    # Refiner (pretrained) -> final image
-    f.box(830, cy - 40, 100, 80, "pretrained", "SDXL", ["refiner,", "caption-guided"])
-    f.line(f"M932 {cy} H960")
-    f.title(1012, top - 12, f'Final image {math("x", hat="~")}')
-    f.image(960, top, size, "refined", cover_label(ex["refined"]))
-    f.text(1012, top + size + 20, "after refinement")
-
-    # Text branch: input -> BLIP -> caption -> refiner
-    by = 340
-    f.line(f"M126 {cy + 22} C150 {cy + 22} 150 {by} 164 {by}")
-    f.box(168, by - 40, 136, 80, "pretrained", "BLIP captioner", ["pretrained", "describes the input"])
-    f.line(f"M306 {by} H350")
-    f.rect(352, by - 24, 366, 48, "pretrained", rx=12, dashed=True)
-    caption = _short(ex["caption"], 60)
-    f.text(535, by - 2, f'"{caption}"', size=12, fill=INK)
-    f.text(535, by + 14, f'caption {math("c")}, {ex["caption_bytes"]} bytes of text', size=11)
-    f.line(f"M720 {by} H880 V{cy + 42}")
-    f.text(800, by - 10, "sent as text", size=11, weight="bold", fill=INK)
-
-    # Legend
-    f.swatch(16, 410, "handcrafted", "handcrafted")
-    f.swatch(140, 410, "learned", "MAE, trained here")
-    f.swatch(300, 410, "lic", "LIC, trained here")
-    f.swatch(450, 410, "pretrained", "frozen, used as-is")
+    """Four readable stages for a first-time README reader."""
+    f = Fig(920, 240, "TextMAE overview",
+            "An input image is reduced to selected patches. An MAE and entropy coder transmit the patches and their indices. A decoder rebuilds the image and an SDXL refiner uses a BLIP caption to add plausible detail.")
+    f.title(70, 53, "Input image", size=15)
+    f.image(24, 70, 92, "input", ex["input"])
+    f.line("M120 116 H150")
+    f.box(154, 72, 152, 88, "handcrafted", "Select patches",
+          ["keep 144 of 196", "from the image"])
+    f.line("M310 116 H342")
+    f.box(346, 72, 152, 88, "learned", "MAE + codec",
+          ["send features and", "8-bit patch indices"])
+    f.line("M502 116 H534")
+    f.box(538, 72, 152, 88, "pretrained", "Rebuild + refine",
+          ["decode patches; use", "a BLIP caption in SDXL"])
+    f.line("M694 116 H736")
+    f.title(826, 53, "Output image", size=15)
+    f.image(780, 70, 92, "refined", ex["refined"])
+    f.text(460, 209, "Historical rate measurements are not fully verified; see Results and Limitations.",
+           size=12, fill=INK)
     f.write(out_path)
 
 
@@ -198,7 +154,7 @@ def make_codec_svg(ex, out_path):
     f = Fig(1000, 506, "TextMAE codec",
             "(a) The learned codec: an MAE (ViT) encoder and g_a map the kept patches to a latent y that is quantized "
             "and arithmetic-coded; g_s and a ViT decoder reconstruct the image, inserting mask tokens at "
-            "the dropped positions given by the Huffman-coded patch positions. (b) The entropy model: a "
+            "the dropped positions given by the transmitted 8-bit patch indices. (b) The entropy model: a "
             "hyperprior and a channel-wise context model predict a Gaussian for every latent.")
     f.title(16, 22, "(a)  Learned codec: MAE (ViT) + LIC", size=13, anchor="start")
     f.title(742, 22, "(b)  Entropy model (LIC)", size=13, anchor="start")
@@ -223,13 +179,13 @@ def make_codec_svg(ex, out_path):
     group(xs[0], xs[1] + bw, 48, "learned", "MAE (ViT)")
     group(xs[2], xs[3] + bw, 48, "lic", f'LIC, analysis {math("g", "a")}')
     f.text(40, 105, math("x", "K"), size=16, fill=INK)
-    f.text(40, 124, "kept patches", size=10)
+    f.text(40, 124, "kept patches", size=11.5)
     f.line(f"M66 {ey + 50} H{xs[0] - 2}")
     for x, label, kind in zip(xs, ["Patch embed", "ViT blocks x12", "Reshape to grid", "Conv 1x1 x4"],
                               ["learned", "learned", "lic", "lic"]):
         block(x, ey, label, kind)
-    f.text(xs[0] + bw / 2, ey + bh + 16, "144 x 768", size=9.5)
-    f.text(xs[3] + bw / 2, ey + bh + 16, "12 x 12 x 384", size=9.5)
+    f.text(xs[0] + bw / 2, ey + bh + 16, "144 x 768", size=11.5)
+    f.text(xs[3] + bw / 2, ey + bh + 16, "12 x 12 x 384", size=11.5)
 
     # y line -> Q -> AE -> bitstream -> AD
     qx = 560
@@ -258,8 +214,8 @@ def make_codec_svg(ex, out_path):
     for x, label, kind in zip(reversed(xs), ["ConvT 1x1 x4", "Mask tokens", "ViT blocks x8", "Predict patches"],
                               ["lic", "learned", "learned", "learned"]):
         block(x, dy, label, kind)
-    f.text(xs[3] + bw / 2, dy + bh + 16, "12 x 12 x 768", size=9.5)
-    f.text(xs[0] + bw / 2, dy + bh + 16, "224 x 224 x 3", size=9.5)
+    f.text(xs[3] + bw / 2, dy + bh + 16, "12 x 12 x 768", size=11.5)
+    f.text(xs[0] + bw / 2, dy + bh + 16, "224 x 224 x 3", size=11.5)
     f.line(f"M{xs[0]} {dy + 50} H66")
     f.text(40, dy + 44, math("x", hat="^"), size=16, fill=INK)
 
@@ -267,7 +223,7 @@ def make_codec_svg(ex, out_path):
     ex0, ew = 650, 70
     f.rect(ex0, ey + 34, ew, dy + 66 - ey - 34, "lic")
     f.text(ex0 + ew / 2 - 6, 210, "Entropy model", size=13, weight="bold", fill=INK, rotate=True)
-    f.text(ex0 + ew / 2 + 12, 210, "used by encoder and decoder", size=10.5, rotate=True)
+    f.text(ex0 + ew / 2 + 12, 210, "used by encoder and decoder", size=11.5, rotate=True)
     f.line(f"M{ex0} {ey + 104} H{qx + 36}")
     f.text(620, ey + 96, f'{math("&#956;", None)}, {math("&#963;", None)}', size=12, fill=INK)
     f.line(f"M{ex0} {dy + 50} H{qx + 36}")
@@ -282,11 +238,11 @@ def make_codec_svg(ex, out_path):
     f.title(x0, py - 8, "Patch positions (side information)", size=12.5, anchor="start")
     f.box(x0, py, 126, 44, "handcrafted", "Selection", ["144 of 196 ids"])
     f.line(f"M{x0 + 126} {py + 22} H{x0 + 156}")
-    f.box(x0 + 158, py, 104, 44, "entropy", "Huffman", ["encode"])
+    f.box(x0 + 158, py, 104, 44, "entropy", "8-bit indices", ["encode"])
     f.line(f"M{x0 + 262} {py + 22} H{x0 + 290}")
     f.strip(x0 + 292, py + 15, 6)
     f.line(f"M{x0 + 354} {py + 22} H{x0 + 384}")
-    f.box(x0 + 386, py, 104, 44, "entropy", "Huffman", ["decode"])
+    f.box(x0 + 386, py, 104, 44, "entropy", "8-bit indices", ["decode"])
     f.line(f"M{x0 + 438} {py} V{py - 32} H{xs[2] + bw / 2} V{dy + bh + 4}", dashed=True)
     f.text(x0 + 470, py - 38, "where to put the mask tokens", size=11, anchor="end")
 
@@ -307,12 +263,12 @@ def make_codec_svg(ex, out_path):
     for i in range(cells):
         fill, stroke = ("#ffffff", BLUE_EDGE)
         if i < 6:
-            fill = "#b9d6ff"
+            fill = "#f6ddd3"
         if i == 8:
             fill = BLUE_EDGE
         f.add(f'<rect x="{sx + i * cell:.1f}" y="372" width="{cell - 3}" height="{cell - 3}" rx="3" fill="{fill}" stroke="{stroke}" stroke-width="1.2"/>')
-    f.text(cx, 404, "slice i uses the hyperprior and", size=10.5)
-    f.text(cx, 418, "the first min(i, 6) decoded slices (shaded)", size=10.5)
+    f.text(cx, 404, "slice i uses the hyperprior", size=11.5)
+    f.text(cx, 418, "and up to 6 decoded slices", size=11.5)
     f.line(f"M{cx} 428 V448")
     f.text(cx, 466, f'{math("&#956;", None)}, {math("&#963;", None)} for every latent', size=11.5, fill=INK)
 
@@ -321,5 +277,5 @@ def make_codec_svg(ex, out_path):
     f.swatch(130, 484, "lic", "LIC (learned image compression)", w=26)
     f.swatch(360, 484, "entropy", "entropy coding", w=26)
     f.swatch(500, 484, "pretrained", "quantizer", w=26)
-    f.text(620, 496, "AE / AD: arithmetic encoder / decoder", size=10.5, anchor="start")
+    f.text(620, 496, "AE / AD: arithmetic encoder / decoder", size=11.5, anchor="start")
     f.write(out_path)

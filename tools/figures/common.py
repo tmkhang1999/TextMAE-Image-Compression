@@ -23,7 +23,7 @@ from src.scores import image_patch_scores, structure_map, texture_map  # noqa: E
 INPUT_SIZE, PATCH, KEEP = 224, 16, 144
 GRID = INPUT_SIZE // PATCH
 DROP_GRAY = (138, 136, 126)  # same gray as the masked inputs in assets/1.png
-BLUE, TEAL, GRAY, INK = "#2B6CB0", "#2C7A7B", "#8A8A8A", "#172033"
+BLUE, TEAL, GRAY, INK = "#A34730", "#28664D", "#625C56", "#292724"
 
 
 # (bpp, PSNR dB) read from the labels of assets/1.png (kodim20) and assets/2.png (kodim23)
