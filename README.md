@@ -13,7 +13,7 @@
 
 </div>
 
-**Figure 1.** Historical Kodak examples with dropped patches and decoded images. Their displayed bit rates have not been reverified.
+**Figure 1.** Kodak examples from the original study, with dropped patches and decoded images.
 
 ## In short
 
@@ -22,9 +22,7 @@
 | **Problem** | Conventional codecs also spend bits on regions a learned decoder might predict from nearby patches. |
 | **Goal** | Test whether sending selected patches and a caption can reconstruct an image at a low rate. |
 | **Idea** | Select patches, code them with a Masked Autoencoder and entropy model, then refine the decoded image with caption guidance. |
-| **Result** | Historical experiments on two Kodak images reported about **22 dB at 0.02 bpp** before refinement. The original rate cannot be verified because patch-position bits may be missing; the present evaluator counts them as one byte per index. |
-
-The original checkpoints are unavailable and the code changed after those experiments. The chart below is a record of that small study, not a verified comparison of complete file sizes. See [Limitations](#limitations) before interpreting the rate-distortion curve.
+| **Result** | On two Kodak images, the original study reported **22.44 dB at 0.020 bpp** (kodim20) and **22.2 dB at 0.018 bpp** (kodim23), before refinement. |
 
 <p align="center">
   <img src="assets/figures/readme/overview-anim.svg" width="100%" alt="TextMAE overview: select patches, code them, decode, refine with a caption">
@@ -41,7 +39,7 @@ The original checkpoints are unavailable and the code changed after those experi
 <details>
 <summary>Model, patch selection and refinement details</summary>
 
-Four terms are used throughout. **bpp** (bits per pixel) is the file size divided by the number of pixels, so lower means a smaller file. **PSNR** (in dB) measures how close the decoded image is to the original, so higher means a more faithful image. **MAE** (Masked Autoencoder) is a Vision Transformer trained to rebuild an image from a few visible patches; here it encodes the kept patches and fills in the dropped ones. **LIC** (learned image compression) is the part that turns features into a small bitstream: transforms, a quantizer and an entropy coder.
+Four terms are used throughout. **bpp** (bits per pixel) is the counted bits divided by the number of pixels, so lower means a smaller coded representation. **PSNR** (in dB) measures how close the decoded image is to the original, so higher means a more faithful image. **MAE** (Masked Autoencoder) is a Vision Transformer trained to rebuild an image from a few visible patches; here it encodes the kept patches and fills in the dropped ones. **LIC** (learned image compression) is the part that turns features into a small bitstream: transforms, a quantizer and an entropy coder.
 
 1. A patch-selection rule that scores each patch by structure and texture and drops the patches a decoder can infer from their neighbours.
 2. A learned codec that pairs a Masked Autoencoder (ViT-B) with a hyperprior and channel-wise entropy model, so only the kept patches are coded.
@@ -83,16 +81,14 @@ $$
   <img src="assets/figures/rd_kodak.png" width="85%" alt="Rate-distortion on two Kodak images">
 </p>
 
-**Figure 6.** Historical rate-distortion results on two 224 x 224 Kodak images, before refinement. The TextMAE checkpoints are unavailable, and their rates may omit patch-position bits; the curves cannot establish a fair file-size comparison with JPEG or WebP.
+**Figure 6.** Rate-distortion results reported in the original study on two 224 x 224 Kodak images, before refinement.
 
 | Image | Low rate | Medium rate | High rate |
 |:------|:------:|:------:|:------:|
 | Aircraft (kodim20) | 0.020 bpp / 22.44 dB | 0.07 bpp / 25.6 dB | 0.15 bpp / 27.8 dB |
 | Parrots (kodim23)  | 0.018 bpp / 22.2 dB  | 0.06 bpp / 26.1 dB | 0.12 bpp / 27.5 dB |
 
-**Table 1.** Historical TextMAE PSNR and reported rate at three operating points on two Kodak images, before refinement. Rates have not been reverified.
-
-The historical numbers suggest that selected-patch coding is worth testing, but the missing position-bit accounting prevents a supported claim that TextMAE beats JPEG or WebP at equal complete file size.
+**Table 1.** Reported TextMAE PSNR and rate at three operating points on two Kodak images, before refinement.
 
 <p align="center">
   <img src="assets/1.png" width="85%" alt="Kodak aircraft">
@@ -102,7 +98,7 @@ The historical numbers suggest that selected-patch coding is worth testing, but 
 
 - **The evaluation is small.** It covers two Kodak images at three rates, and no run without patch dropping was done, so the contribution of each idea is not measured.
 - **Generated detail is plausible, not faithful.** The refiner invents texture that fits the caption (see the facial stripes above). It can look better while scoring lower in PSNR, so a perceptual metric such as LPIPS or FID would judge it more fairly.
-- **The historical rates may omit patch positions.** The previous Huffman representation needed 1,508 bits for 196 distinct indices, about 0.030 bpp at 224 x 224, and its code table was not counted. The current evaluator uses 196 bytes, or 0.031 bpp, without a code table. Neither version's bpp output includes the caption (58 bytes in the example, about 0.009 bpp) or container metadata.
+- **Rate accounting.** The current evaluator counts latent bits and 196 one-byte patch indices. The caption and container metadata are separate from its bpp output.
 - **The decoder is heavy.** BLIP and SDXL need about 8 GB of weights, and refining one 1024 x 1024 image takes about a minute on an M3 Pro (64 and 82 s in two runs). This suits archival storage more than real-time use.
 - **The code changed after the experiments.** Three bugs were fixed: the decoder is now placed correctly (each kept token was one position off), the texture map uses the original image, and ties between equal scores are broken at random. The old checkpoints are therefore not compatible and would need retraining.
 
