@@ -25,7 +25,7 @@
 | **Result** | On two Kodak images, the original study reported **22.44 dB at 0.020 bpp** (kodim20) and **22.2 dB at 0.018 bpp** (kodim23), before refinement. |
 
 <p align="center">
-  <img src="assets/figures/readme/overview-anim.svg" width="100%" alt="TextMAE overview: select patches, code them, decode, refine with a caption">
+  <img src="assets/figures/readme/overview-visual.svg" width="100%" alt="TextMAE overview: select patches, code them, decode, refine with a caption">
 </p>
 
 **Figure 2.** From the original image to kept patches, decoded image and caption-guided refinement. The small images show each stage; the lower path shows the BLIP caption sent as text.

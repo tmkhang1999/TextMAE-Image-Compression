@@ -286,7 +286,7 @@ def textmae(repo):
         ('edge', 'M932 170 H960', 2.8, 3.2),
     ]
     ov = add_motion(ov, plan, 5.5)
-    write(os.path.join(out, 'overview-anim.svg'), ascii_check(ov, 'textmae overview'))
+    write(os.path.join(out, 'overview-visual.svg'), ascii_check(ov, 'textmae overview'))
 
 
 if __name__ == '__main__':
